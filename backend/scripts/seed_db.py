@@ -1,25 +1,107 @@
 import asyncio
+from math import log, sqrt
+from random import randint
 from app.database.session import AsyncSessionLocal
 
 from app.models import Branch, Technician, Atm
+from app.models.enums import AtmStatus, ServicePriority, ServiceStatus
+from app.models.service_call import ServiceCall
+from app.models.diagnostic_report import DiagnosticReport
+from datetime import datetime, timezone
 
-async def seed_db():
+from app.models.user import User
+
+
+date_start = int(datetime(2000, 1, 1, tzinfo=timezone.utc).timestamp())
+date_end = int(datetime.now(timezone.utc).timestamp())
+
+def randchars(n: int = 1):
+    return "".join([chr(ord("A") + randint(0, 25)) for _ in range(n)])
+
+def randdigits(n: int = 1):
+    return "".join([str(randint(0, 9)) for _ in range(n)])
+
+def randselect(values: list):
+    return values[randint(0, len(values) - 1)]
+
+
+async def seed_db(n_atms: int = 1000):
+    n_regions = int(log(n_atms))
+    n_branches = int(n_atms / 20)
+    n_techs = int(sqrt(n_atms))
+    n_models = int(2*log(n_atms))
+    n_service_calls = int(n_atms*2)
+
+    regions = list(set(randchars(2) for _ in range(n_regions)))
+    branches = list(set(f"{randchars(5)} Bank" for _ in range(n_branches)))
+    models = list(set(f"{randchars(1)}{randdigits(2)}" for _ in range(n_models)))
+    techs = list(set(randchars(5) for _ in range(n_techs)))
+    atms = list(set(f"{randchars(3)}-{randdigits(3)}" for _ in range(n_atms)))
+    service_calls = list(set(f"{randchars(6)} Service" for _ in range(n_service_calls)))
+
     async with AsyncSessionLocal.begin() as session:
-        b1 = Branch(name="abc",region="xyz",capacity=100,supervisor_id=1)
-        b2 = Branch(name="def",region="xyz",capacity=30,supervisor_id=1)
-        session.add_all([b1,b2])
+        session.add_all(
+            Branch(
+                name=b_name,
+                region=randselect(regions),
+                capacity=randint(1, 100),
+                supervisor_id=randint(1, n_regions * 2),
+            )
+            for b_name in branches
+        )
 
-        session.add_all([
-            Technician(name="Alice",branch_id=1),
-            Technician(name="Bob",branch_id=1),
-            Technician(name="Charles",branch_id=2)
-        ])
-        session.add_all([
-            Atm(serial_number="CAS-100",model="CAS-1",cash_level=23,branch_id=1,status="Operational"),
-            Atm(serial_number="CAS-101",model="CAS-1",cash_level=72,branch_id=1,status="Maintenance"),
-            Atm(serial_number="CAS-201",model="CAS-2",cash_level=99,branch_id=2,status="Operational"),
-        ])
+        session.add_all(
+            Technician(name=t_name, branch_id=randint(1, len(branches)))
+            for t_name in techs
+        )
+
+        session.add_all(
+            Atm(
+                serial_number=sn,
+                model=randselect(models),
+                cash_level=hash(sn) % 101,
+                branch_id=randint(1, len(branches)),
+                status=(
+                    AtmStatus.LOW_CASH
+                    if hash(sn) % 101 < Atm.LOW_CASH_THRESHOLD
+                    else randselect(
+                        (3 * [AtmStatus.OPERATIONAL])
+                        + [AtmStatus.OFFLINE, AtmStatus.MAINTENANCE]
+                    )
+                ),
+            )
+            for sn in atms
+        )
+
+        session.add_all(
+            ServiceCall(
+                title=s_title,
+                atm_id=randint(1, len(atms)),
+                technician_id=randint(1, len(techs)),
+                priority=randselect(ServicePriority.values()),
+                status=randselect(ServiceStatus.values()),
+            )
+            for s_title in service_calls
+        )
+
+        session.add_all(
+            DiagnosticReport(
+                service_id=randint(1, len(service_calls)),
+                file_url="aws.com/"+str(i),  # TODO
+                notes=f"{randchars(5)} {randchars(5)} {randchars(5)}",
+                timestamp=datetime.fromtimestamp(randint(date_start,date_end))
+            )
+            for i in range(len(service_calls))
+        )
+
+        # session.add_all(
+        #     User()
+        # )
 
 
 if __name__ == "__main__":
     asyncio.run(seed_db())
+    #print(AtmStatus.values())
+    # s = randchars(3)
+    # d = randdigits(3)
+    # print(s,d,randselect(["a","b","c"]))

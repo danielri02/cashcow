@@ -18,3 +18,11 @@ class ServiceCallCreate(ServiceCallBase):
 class ServiceCallRead(ServiceCallBase):
     id: int
     model_config = ConfigDict(from_attributes=True)
+
+class ColocationDiscrepancyRead(BaseModel):
+    service_call_id: int
+    atm_branch_id: int
+    technician_branch_id: int
+    service_priority: ServicePriority
+    service_status: ServiceStatus
+

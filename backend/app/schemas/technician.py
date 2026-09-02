@@ -11,3 +11,8 @@ class TechnicianCreate(TechnicianBase):
 class TechnicianRead(TechnicianBase):
     id: int
     model_config = ConfigDict(from_attributes=True)
+
+class ReportingLine(BaseModel):
+    technician_id: int
+    technician_name: str
+

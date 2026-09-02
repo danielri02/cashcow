@@ -18,3 +18,9 @@ class AtmCreate(AtmBase):
 class AtmRead(AtmBase):
     id: int
     model_config = ConfigDict(from_attributes=True)
+
+class AtmReliabilityRatio(BaseModel):
+    atm_model: str
+    completed_service: int
+    failed_service: int
+    reliability_ratio: Decimal | None

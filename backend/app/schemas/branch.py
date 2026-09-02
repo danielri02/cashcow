@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -13,3 +15,8 @@ class BranchCreate(BranchBase):
 class BranchRead(BranchBase):
     id: int
     model_config = ConfigDict(from_attributes=True)
+
+
+class MaintenanceFlag(BaseModel):
+    branch_id: int
+    pct_maintenance: Decimal = Field(ge=0, le=100)

@@ -1,9 +1,9 @@
 from fastapi import APIRouter,status
-from sqlalchemy import select
+from sqlalchemy import case, select, func
 
-from app.schemas.branch import BranchCreate, BranchRead
+from app.schemas.branch import BranchCreate, BranchRead, MaintenanceFlag
 from app.database.session import AsyncSessionLocal
-from app.models.branch import Branch
+from app.models import Branch, Atm, AtmStatus
 
 router = APIRouter(prefix="/branches")
 
@@ -24,4 +24,22 @@ async def post_branch(body: BranchCreate):
     return branch
 
 
-# @router.put("")
+@router.get("/maintenance-flags", response_model=list[MaintenanceFlag])
+async def maintenace_flags():
+    async with AsyncSessionLocal() as db:
+        pct_maintenance = func.avg(
+            case(
+                (Atm.status == AtmStatus.MAINTENANCE, 100.0),
+                else_=0.0,
+            )
+        )
+        statement = (
+            select(
+                Atm.branch_id,
+                pct_maintenance.label("pct_maintenance"),
+            )
+            .group_by(Atm.branch_id)
+            .having(pct_maintenance > 30)
+        )
+        result = await db.execute(statement)
+    return list(result.mappings().all())
