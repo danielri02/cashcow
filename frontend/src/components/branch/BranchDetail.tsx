@@ -1,7 +1,7 @@
 
 import {Card, Typography } from '@mui/material'
 
-function BranchCard({ branch }: any) {
+function BranchDetail({ branch }: any) {
     return (
         <Card>
             <Typography>
@@ -14,4 +14,4 @@ function BranchCard({ branch }: any) {
     )
 }
 
-export default BranchCard
+export default BranchDetail

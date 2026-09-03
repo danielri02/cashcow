@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.routers import branches,atms,technicians,service_calls,diagnostic_reports
 
@@ -6,6 +7,15 @@ app = FastAPI(
     title="CashCow",
     description="CashCow Operations Command",
     version="0.1.0"
+)
+
+FRONTEND_ORIGIN = "http://localhost:5173"
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[FRONTEND_ORIGIN],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 app.include_router(branches.router)

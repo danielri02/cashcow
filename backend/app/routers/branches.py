@@ -39,7 +39,7 @@ async def maintenace_flags():
                 pct_maintenance.label("pct_maintenance"),
             )
             .group_by(Atm.branch_id)
-            .having(pct_maintenance > 30)
+            .having(pct_maintenance > Branch.MAINTENANCE_THRESHOLD)
         )
         result = await db.execute(statement)
     return list(result.mappings().all())

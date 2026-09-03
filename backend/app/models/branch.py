@@ -8,6 +8,8 @@ from app.models import Base
 
 class Branch(Base):
     __tablename__ = "branches"
+    MAINTENANCE_THRESHOLD = 30
+
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(30), nullable=False, unique=True)
     region: Mapped[str] = mapped_column(String(30), nullable=False)

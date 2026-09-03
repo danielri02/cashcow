@@ -17,6 +17,15 @@ async def get_atms():
         result = await db.execute(statement)
     return list(result.scalars().all())
 
+@router.get("/{atm_id}", response_model=AtmRead)
+async def get_atm_by_id(atm_id: int):
+    async with AsyncSessionLocal() as db:
+        atm = await db.get(Atm, atm_id)
+    if atm is None:
+        raise Exception  # TODO
+    return atm
+
+
 @router.post("",response_model=AtmRead,status_code=status.HTTP_201_CREATED)
 async def post_atms(body: AtmCreate):
     async with AsyncSessionLocal() as db:

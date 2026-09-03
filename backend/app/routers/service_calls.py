@@ -3,7 +3,7 @@ from sqlalchemy import select, func
 
 from app.database.session import AsyncSessionLocal
 from app.models import ServiceCall, Atm, Technician
-from app.schemas.service_call import ColocationDiscrepancyRead, ServiceCallCreate, ServiceCallRead
+from app.schemas.service_call import ColocationDiscrepancy, ServiceCallCreate, ServiceCallRead
 from app.models.enums import ServiceStatus
 
 router = APIRouter(prefix="/service-calls")
@@ -26,7 +26,7 @@ async def post_service_calls(body: ServiceCallCreate):
     return service_call
 
 
-@router.get("/colocation-discrepancies", response_model=list[ColocationDiscrepancyRead])
+@router.get("/colocation-discrepancies", response_model=list[ColocationDiscrepancy])
 async def get_colocation_discrepancies():
     async with AsyncSessionLocal() as db:
         statement = (
@@ -45,20 +45,3 @@ async def get_colocation_discrepancies():
         result = await db.execute(statement)
     return list(result.mappings().all())
 
-
-@router.get(
-    "/completion-failure-ratio-by-atm-model", response_model=list[ServiceCallRead]
-)
-async def get_ratio_by_model():
-    async with AsyncSessionLocal() as db:
-        statement = (
-            select(func.count())
-            .join(Atm, Atm.id == ServiceCall.atm_id)
-            .where(
-                ServiceCall.status == ServiceStatus.COMPLETED
-                or ServiceCall.status == ServiceStatus.FAILED
-            )
-            .group_by(Atm.model)
-        )
-        result = await db.execute(statement)
-    return list(result.mappings().all())

@@ -1,17 +1,15 @@
 import { Container, Typography } from "@mui/material"
-import AppHeader from "./AppHeader"
-import Sidebar from "./Sidebar"
+import AtmDataGrid from "../atm/AtmDataGrid"
 
 
 function Dashboard() {
     return <>
-        <AppHeader />
         <Container maxWidth="lg" sx={{ mt: 4 }}>
             <Typography variant='h5' component="h2" gutterBottom>
                 Overview
             </Typography>
+            <AtmDataGrid/>
         </Container>
-        <Sidebar />
     </>
 }
 

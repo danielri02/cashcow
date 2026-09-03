@@ -19,7 +19,7 @@ class ServiceCallRead(ServiceCallBase):
     id: int
     model_config = ConfigDict(from_attributes=True)
 
-class ColocationDiscrepancyRead(BaseModel):
+class ColocationDiscrepancy(BaseModel):
     service_call_id: int
     atm_branch_id: int
     technician_branch_id: int
