@@ -4,13 +4,12 @@ from random import randint
 from app.database.session import AsyncSessionLocal
 
 from app.models import Branch, Technician, Atm
-from app.models.enums import AtmStatus, ServicePriority, ServiceStatus
+from app.models.enums import AtmStatus, ServicePriority, ServiceStatus, UserRole
 from app.models.service_call import ServiceCall
 from app.models.diagnostic_report import DiagnosticReport
 from datetime import datetime, timezone
-
 from app.models.user import User
-
+from app.security.password import hash_password
 
 date_start = int(datetime(2000, 1, 1, tzinfo=timezone.utc).timestamp())
 date_end = int(datetime.now(timezone.utc).timestamp())
@@ -94,14 +93,14 @@ async def seed_db(n_atms: int = 1000):
             for i in range(len(service_calls))
         )
 
-        # session.add_all(
-        #     User()
-        # )
+        session.add_all(
+            [
+                User(username="admin", hashed_password=hash_password("admin"), role=UserRole.ADMIN_ROLE),
+                User(username="technician", hashed_password=hash_password("technician"), role=UserRole.TECHNICIAN_ROLE),
+                User(username="auditor", hashed_password=hash_password("auditor"), role=UserRole.AUDITOR_ROLE),
+            ]
+        )
 
 
 if __name__ == "__main__":
     asyncio.run(seed_db())
-    #print(AtmStatus.values())
-    # s = randchars(3)
-    # d = randdigits(3)
-    # print(s,d,randselect(["a","b","c"]))

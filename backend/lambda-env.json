@@ -1,0 +1,7 @@
+{
+    "Variables":{
+        "PG_URL":"postgresql+asyncpg://postgres:postgres@database-1.cnseksays991.us-east-2.rds.amazonaws.com:5432",
+        "SECRET_KEY":"9ef7f3684af7f503f408940d98b40ea2862f4445ca872cc2bf8c3a8a18fc6222",
+        "FRONTEND_ORIGIN":"http://frontend-2478-daniel.s3-website.us-east-2.amazonaws.com/"
+    }
+}

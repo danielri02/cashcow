@@ -16,7 +16,7 @@ class DiagnosticReport(Base):
     notes: Mapped[str] = mapped_column(Text, nullable=True)
     timestamp: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
-    service_id: Mapped[int] = mapped_column(Integer, ForeignKey("service_calls.id"), nullable=False)
+    service_id: Mapped[int] = mapped_column(Integer, ForeignKey("service_calls.id"),nullable=True)
     service_call: Mapped[ServiceCall] = relationship(back_populates="diagnostic_reports")
 
     def __repr__(self) -> str:

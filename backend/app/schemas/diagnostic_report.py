@@ -5,9 +5,9 @@ from pydantic import BaseModel, ConfigDict, Field
 
 class DiagnosticReportBase(BaseModel):
     file_url: str
-    notes: str
+    notes: str|None
     timestamp: datetime #??
-    service_id: int
+    service_id: int|None
 
 
 class DiagnosticReportCreate(DiagnosticReportBase):

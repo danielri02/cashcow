@@ -1,24 +1,26 @@
-from fastapi import APIRouter,status
+from fastapi import APIRouter, Depends, HTTPException,status
 from sqlalchemy import select, func, case
 
 from app.schemas.atm import AtmCreate, AtmRead, AtmReliabilityRatio
 from app.database.session import AsyncSessionLocal
 from app.models import Atm, AtmStatus
-from app.models.enums import ServiceStatus
+from app.models.enums import ServiceStatus, UserRole
 from app.models.service_call import ServiceCall
+from app.models.user import User
+from app.security.role import get_current_user, require_role
 
 router = APIRouter(prefix="/atms")
 
 
 @router.get("", response_model=list[AtmRead])
-async def get_atms():
+async def get_atms(_: User = Depends(get_current_user)):
     async with AsyncSessionLocal() as db:
         statement = select(Atm).order_by(Atm.id)
         result = await db.execute(statement)
     return list(result.scalars().all())
 
-@router.get("/{atm_id}", response_model=AtmRead)
-async def get_atm_by_id(atm_id: int):
+@router.get("/{atm_id:int}", response_model=AtmRead)
+async def get_atm_by_id(atm_id: int, _: User = Depends(get_current_user)):
     async with AsyncSessionLocal() as db:
         atm = await db.get(Atm, atm_id)
     if atm is None:
@@ -26,17 +28,27 @@ async def get_atm_by_id(atm_id: int):
     return atm
 
 
-@router.post("",response_model=AtmRead,status_code=status.HTTP_201_CREATED)
-async def post_atms(body: AtmCreate):
+@router.post("",response_model=list[AtmRead],status_code=status.HTTP_201_CREATED)
+async def post_atms(body: list[AtmCreate], _: User = Depends(require_role(UserRole.ADMIN_ROLE))):
     async with AsyncSessionLocal() as db:
-        atm = Atm(**body.model_dump())
-        db.add(atm)
+        atms = [Atm(**atm.model_dump()) for atm in body]
+        db.add_all(atms)
+        await db.commit()
+    return atms
+
+@router.put("/{atm_id:int}", response_model=AtmRead)
+async def put_atm(atm_id: int, body: AtmCreate, _: User = Depends(require_role(UserRole.ADMIN_ROLE))):
+    async with AsyncSessionLocal() as db:
+        atm = await db.get(Atm, atm_id)
+        if atm is None:
+            raise HTTPException(404)
+        for k, v in body.model_dump().items():
+            setattr(atm, k, v)
         await db.commit()
     return atm
 
-
 @router.get("/low-cash-alerts", response_model=list[AtmRead])
-async def low_cash_alerts():
+async def low_cash_alerts(_: User = Depends(get_current_user)):
     # TODO add threshold param
     async with AsyncSessionLocal() as db:
         statement = (
@@ -50,8 +62,8 @@ async def low_cash_alerts():
         result = await db.execute(statement)
     return list(result.scalars().all())
 
-@router.get("/reliability-ratio", response_model=list[AtmReliabilityRatio])
-async def reliability_ratio():
+@router.get("/reliability-ratios", response_model=list[AtmReliabilityRatio])
+async def reliability_ratios(_: User = Depends(get_current_user)):
     async with AsyncSessionLocal() as db:
         completed_service = func.sum(
             case(

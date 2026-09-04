@@ -13,6 +13,11 @@ class TechnicianRead(TechnicianBase):
     model_config = ConfigDict(from_attributes=True)
 
 class ReportingLine(BaseModel):
-    technician_id: int
-    technician_name: str
+    supervisor_id: int
+    technician_count: int
+
+# class ReportingLine(BaseModel):
+#     technician_id: int
+#     technician_name: str
+
 

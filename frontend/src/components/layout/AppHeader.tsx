@@ -1,21 +1,23 @@
 
 import { AppBar, Toolbar, Typography, Box, Button } from '@mui/material'
+import logo from '../../assets/out.png'
 
 
-//function AppHeader({username, role, onLogout}) {
-function AppHeader() {
+function AppHeader({ username, role, onLogout }: any) {
     return <>
-        <AppBar position="static">
+        <AppBar position="static" sx={{ maxHeight: "5%" }}>
             <Toolbar>
-                <Typography variant="h6" component="h1">
+                <img src={logo} alt="Logo" style={{ height: "70%", }} />
+                <Typography variant="h4" component="h1">
                     CashCow Management Center
                 </Typography>
-                {/* {username && (
-                    <Box sx={{display:"flex",alignItems:"center",gap:2}}>
-                        <Typography variant='body2'>{username}({role})</Typography>
+                <Box sx={{ flexGrow: 1 }} />
+                {username && (
+                    <Box sx={{display:"flex",gap:2}}>
+                        <Typography variant='h6'>{username} ({role})</Typography>
                         <Button color="inherit" onClick={onLogout}>Log Out</Button>
                     </Box>
-                )} */}
+                )}
             </Toolbar>
         </AppBar>
     </>
